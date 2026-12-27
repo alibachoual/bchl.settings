@@ -1,4 +1,0 @@
-# Liste « fille ». Une chaîne par ligne : son adresse ou son nom en @
-# Pour retirer une chaîne, efface sa ligne (ou mets un # devant).
-
-https://www.youtube.com/@FuriousJumper

@@ -1,43 +1,20 @@
-name: Mise à jour des vidéos
-
+name: Mise hors ligne
 on:
-  schedule:
-    - cron: "23 */3 * * *"    # toutes les 3 heures
-  workflow_dispatch:           # bouton « Run workflow »
   push:
-    branches: [main]           # dès qu’une liste est modifiée
-
+    branches: [main]
 permissions:
-  contents: write              # enregistrer donnees/
+  contents: read
   pages: write
   id-token: write
-
-concurrency:
-  group: pages
-
 jobs:
-  publier:
+  vider:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     environment:
       name: github-pages
-      url: ${{ steps.deploiement.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-      - name: Construire l’extension
-        run: pip install -q yt-dlp && python3 construire.py site
+      - run: mkdir site && echo "Projet arrêté." > site/index.html
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
-      - id: deploiement
-        uses: actions/deploy-pages@v5
-      - name: Enregistrer les numéros des vidéos
-        run: |
-          git add donnees
-          git diff --cached --quiet && exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Vidéos du $(date +%d/%m/%Y)"
-          git pull --rebase origin main
-          git push origin HEAD:main
+      - uses: actions/deploy-pages@v5
