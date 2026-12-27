@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extension YouTube pour Nuvio : uniquement les chaînes de chaines.txt.
+"""Extension YouTube pour Nuvio : uniquement les chaînes des fichiers chaines-*.txt.
 
 Usage : python3 construire.py [dossier]
 Produit des fichiers statiques (manifest, rangées, fiches, flux). Aucune recherche,
@@ -21,6 +21,9 @@ DONNEES = ICI / "donnees"
 MAX_VIDEOS = 300      # vidéos gardées par chaîne
 MAX_RECENTES = 200    # vidéos dans la rangée « Dernières vidéos »
 PAGE = 100
+# Fichier de chaînes -> dossier publié. La première liste reste à la racine :
+# c'est l'adresse installée au départ.
+LISTES = {"chaines-fils.txt": "", "chaines-fille.txt": "fille"}
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015",
       "m": "http://search.yahoo.com/mrss/"}
 
@@ -167,7 +170,7 @@ def duree(s):
     return f"{h} h {m:02d} min" if h else f"{max(m, 1)} min"
 
 
-def construit(racine, chaines, interdit):
+def construit(racine, chaines, interdit, suffixe):
     recentes, fiches = [], []
     for c in chaines:
         gardees = [(i, v) for i, v in c["videos"].items()
@@ -201,25 +204,25 @@ def construit(racine, chaines, interdit):
     ecrit_rangee(racine, "movie", "youtube-recentes", [r[2] for r in recentes[:MAX_RECENTES]])
     ecrit_rangee(racine, "series", "youtube-chaines", fiches)
     ecrit(racine, "manifest.json", {
-        "id": "perso.nuvio.youtube", "version": "1.0.0", "name": "YouTube choisi",
+        "id": "perso.nuvio.youtube" + suffixe, "version": "1.1.0", "name": "YouTube choisi",
         "description": "Uniquement les chaînes YouTube choisies à la maison.",
         "types": ["movie", "series"], "idPrefixes": ["ytv_", "ytc_"],
         "resources": ["catalog", "meta", "stream"],
         "catalogs": [
             {"type": "movie", "id": "youtube-recentes", "name": "YouTube | Dernières vidéos", "extra": [{"name": "skip"}]},
             {"type": "series", "id": "youtube-chaines", "name": "YouTube | Chaînes", "extra": [{"name": "skip"}]}]})
-    (racine / ".nojekyll").touch()
-    return len(fiches)
 
 
 def main():
     racine = Path(sys.argv[1] if len(sys.argv) > 1 else "site")
     aujourdhui = dt.datetime.now(dt.timezone.utc).date()
-    chaines, vues, echecs = [], set(), 0
-    for ligne in lignes("chaines.txt"):
+    listes = {nom: list(dict.fromkeys(lignes(nom))) for nom in LISTES}
+    connues, echecs = {}, 0
+    # Une chaîne présente dans plusieurs listes n'est lue qu'une fois.
+    for ligne in dict.fromkeys(l for liste in listes.values() for l in liste):
         print(ligne)
         try:
-            c = met_a_jour(ligne, aujourdhui)
+            connues[ligne] = met_a_jour(ligne, aujourdhui)
         except Exception as e:
             c = deja_connue(ligne)
             if not c:
@@ -227,19 +230,21 @@ def main():
                 echecs += 1
                 continue
             print(f"  YouTube ne répond pas ({e}) : je garde les vidéos déjà connues.")
-        if c["id"] not in vues:
-            vues.add(c["id"])
-            chaines.append(c)
+            connues[ligne] = c
     # Mieux vaut garder la version en ligne que publier une extension amputée.
-    if echecs or not chaines:
+    if echecs or not connues:
         sys.exit("Rien n'est publié : corrige ou relance, la version précédente reste en ligne.")
+    vues = {c["id"] for c in connues.values()}
     for f in DONNEES.glob("UC*.json"):
         if f.stem not in vues:
             f.unlink()
     shutil.rmtree(racine, ignore_errors=True)
     racine.mkdir(parents=True)
-    if not construit(racine, chaines, filtre()):
-        sys.exit("Toutes les vidéos sont masquées par mots-interdits.txt.")
+    (racine / ".nojekyll").touch()
+    for nom, dossier in LISTES.items():
+        print(nom)
+        chaines = {connues[l]["id"]: connues[l] for l in listes[nom]}
+        construit(racine / dossier, list(chaines.values()), filtre(), f".{dossier}" if dossier else "")
     print("Terminé.")
 
 

@@ -5,7 +5,7 @@ on:
     - cron: "23 */3 * * *"    # toutes les 3 heures
   workflow_dispatch:           # bouton « Run workflow »
   push:
-    branches: [main]           # dès que chaines.txt ou mots-interdits.txt est modifié
+    branches: [main]           # dès qu’une liste est modifiée
 
 permissions:
   contents: write              # enregistrer donnees/
