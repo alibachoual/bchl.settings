@@ -246,6 +246,7 @@ def main():
     shutil.rmtree(racine, ignore_errors=True)
     racine.mkdir(parents=True)
     (racine / ".nojekyll").touch()
+    shutil.copytree(ICI / "fonds", racine / "fonds")  # images d'arrière-plan des plateformes
     for nom, dossier in LISTES.items():
         print(nom)
         chaines = {connues[l]["id"]: connues[l] for l in listes[nom] if l in connues}

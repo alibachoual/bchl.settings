@@ -6,6 +6,8 @@ Pas de recherche, pas de recommandations, pas de Shorts.
 - `chaines-fils.txt` et `chaines-fille.txt` : les chaînes, une par ligne.
 - `mots-interdits.txt` : les vidéos dont le titre contient un de ces mots sont masquées.
 
+Le dossier `fonds` contient les arrière-plans des plateformes affichés par Nuvio sur la TV.
+
 Une modification de ces fichiers relance la mise à jour. Sinon, elle a lieu toutes les 3 heures.
 Le dossier `donnees` est géré tout seul : il garde le numéro de chaque vidéo pour que la reprise de lecture reste juste.
 
