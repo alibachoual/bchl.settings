@@ -217,7 +217,7 @@ def main():
     racine = Path(sys.argv[1] if len(sys.argv) > 1 else "site")
     aujourdhui = dt.datetime.now(dt.timezone.utc).date()
     listes = {nom: list(dict.fromkeys(lignes(nom))) for nom in LISTES}
-    connues, echecs = {}, 0
+    connues = {}
     # Une chaîne présente dans plusieurs listes n'est lue qu'une fois.
     for ligne in dict.fromkeys(l for liste in listes.values() for l in liste):
         print(ligne)
@@ -226,14 +226,13 @@ def main():
         except Exception as e:
             c = deja_connue(ligne)
             if not c:
-                print(f"  ÉCHEC : {e}")
-                echecs += 1
+                # Adresse mal tapée : on l'ignore sans bloquer les autres chaînes.
+                print(f"::warning::Chaîne ignorée, vérifie son adresse : {ligne} ({e})")
                 continue
             print(f"  YouTube ne répond pas ({e}) : je garde les vidéos déjà connues.")
             connues[ligne] = c
-    # Mieux vaut garder la version en ligne que publier une extension amputée.
-    if echecs or not connues:
-        sys.exit("Rien n'est publié : corrige ou relance, la version précédente reste en ligne.")
+    if not connues:
+        sys.exit("Aucune chaîne lisible : la version précédente reste en ligne.")
     vues = {c["id"] for c in connues.values()}
     for f in DONNEES.glob("UC*.json"):
         if f.stem not in vues:
@@ -243,7 +242,7 @@ def main():
     (racine / ".nojekyll").touch()
     for nom, dossier in LISTES.items():
         print(nom)
-        chaines = {connues[l]["id"]: connues[l] for l in listes[nom]}
+        chaines = {connues[l]["id"]: connues[l] for l in listes[nom] if l in connues}
         construit(racine / dossier, list(chaines.values()), filtre(), f".{dossier}" if dossier else "")
     print("Terminé.")
 
