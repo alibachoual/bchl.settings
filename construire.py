@@ -19,6 +19,7 @@ from pathlib import Path
 ICI = Path(__file__).resolve().parent
 DONNEES = ICI / "donnees"
 MAX_VIDEOS = 300      # vidéos gardées par chaîne
+MAX_FICHE = 40        # vidéos lisibles depuis la fiche d'une chaîne sur LG
 MAX_RECENTES = 200    # vidéos dans la rangée « Dernières vidéos »
 PAGE = 100
 # Fichier de chaînes -> dossier publié. La première liste reste à la racine :
@@ -186,7 +187,9 @@ def construit(racine, chaines, interdit, suffixe):
                       "releaseInfo": c["nom"], "runtime": duree(v["duree"]), "genres": [c["nom"]]}
             recentes.append((v["date"], -rang, apercu))
             ecrit(racine, f"meta/movie/ytv_{vid}.json", {"meta": {
-                **apercu, "released": sortie, "releaseInfo": v["date"][:4]}})  # la fiche attend une année
+                **apercu, "released": sortie, "releaseInfo": v["date"][:4],  # la fiche attend une année
+                # Sur LG, Nuvio ne lit YouTube que par le bouton « bande-annonce ».
+                "trailers": [{"source": vid, "type": "Trailer", "name": v["titre"]}]}})
             # ytId seul : avec un lien externe en plus, Nuvio ouvrirait le navigateur.
             flux = {"streams": [{"name": "YouTube", "title": f"{c['nom']} · {duree(v['duree'])}", "ytId": vid}]}
             ecrit(racine, f"stream/movie/ytv_{vid}.json", flux)
@@ -199,12 +202,15 @@ def construit(racine, chaines, interdit, suffixe):
                  "posterShape": "square", "background": c["banniere"] or episodes[0]["thumbnail"],
                  "description": c["description"] or f"Les vidéos de {c['nom']}.", "genres": ["YouTube"]}
         fiches.append(fiche)
-        ecrit(racine, f"meta/series/ytc_{c['id']}.json", {"meta": {**fiche, "videos": episodes}})
+        ecrit(racine, f"meta/series/ytc_{c['id']}.json", {"meta": {
+            **fiche, "videos": episodes,
+            "trailers": [{"source": i, "type": "Trailer", "name": v["titre"],
+                          "thumbnail": f"https://i.ytimg.com/vi/{i}/hq720.jpg"} for i, v in gardees[:MAX_FICHE]]}})
     recentes.sort(key=lambda x: (x[0], x[1]), reverse=True)
     ecrit_rangee(racine, "movie", "youtube-recentes", [r[2] for r in recentes[:MAX_RECENTES]])
     ecrit_rangee(racine, "series", "youtube-chaines", fiches)
     ecrit(racine, "manifest.json", {
-        "id": "perso.nuvio.youtube" + suffixe, "version": "1.1.0", "name": "YouTube choisi",
+        "id": "perso.nuvio.youtube" + suffixe, "version": "1.2.0", "name": "YouTube choisi",
         "description": "Uniquement les chaînes YouTube choisies à la maison.",
         "types": ["movie", "series"], "idPrefixes": ["ytv_", "ytc_"],
         "resources": ["catalog", "meta", "stream"],
