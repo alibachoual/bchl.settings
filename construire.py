@@ -182,7 +182,8 @@ def construit(racine, chaines, interdit):
                       "posterShape": "landscape", "background": image, "description": texte,
                       "releaseInfo": c["nom"], "runtime": duree(v["duree"]), "genres": [c["nom"]]}
             recentes.append((v["date"], -rang, apercu))
-            ecrit(racine, f"meta/movie/ytv_{vid}.json", {"meta": {**apercu, "released": sortie}})
+            ecrit(racine, f"meta/movie/ytv_{vid}.json", {"meta": {
+                **apercu, "released": sortie, "releaseInfo": v["date"][:4]}})  # la fiche attend une année
             # ytId seul : avec un lien externe en plus, Nuvio ouvrirait le navigateur.
             flux = {"streams": [{"name": "YouTube", "title": f"{c['nom']} · {duree(v['duree'])}", "ytId": vid}]}
             ecrit(racine, f"stream/movie/ytv_{vid}.json", flux)
