@@ -137,7 +137,7 @@ def composer(r, films):
     choix = [f for f in films.values() if f["type"] == "movie" and "Documentary" not in f["genres"]
              and f["votes"] >= r["votes-minimum"] and f["id"] not in hors]
     choix.sort(key=lambda f: (-score(f), -f["votes"]))
-    liste = choix[:r["taille"] - len(ajouts)]
+    liste = sans_inde_ni_turquie(choix[:r["taille"] + 80], set())[:r["taille"] - len(ajouts)]
     if len(liste) + len(ajouts) < r["taille"]:
         arret("pas assez de films : baisse « taille » ou « votes-minimum ».")
     liste += [f for f, place in ajouts if not place]
@@ -146,13 +146,49 @@ def composer(r, films):
     return liste
 
 
+# Productions indiennes et turques écartées, sauf les plus connues (Wikidata : langue d'origine, sinon pays)
+LANGUES = {"Q1568", "Q5885", "Q8097", "Q36236", "Q33673", "Q9610", "Q1571", "Q58635", "Q5137", "Q33810", "Q29401", "Q256"}
+PAYS = {"Q668", "Q43"}
+CONNU = 400_000    # au-delà de ce nombre de votes IMDb, un film reste dans la liste
+
+
+def wikidata(requete):
+    for essai in range(3):
+        try:
+            rep = urllib.request.urlopen(urllib.request.Request(
+                "https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(requete),
+                headers={"User-Agent": "top100-perso/1.0"}), timeout=90)
+            return json.load(rep)["results"]["bindings"]
+        except (OSError, ValueError, KeyError) as e:
+            if essai == 2:
+                arret(f"Wikidata ne répond pas ({e}).")
+            time.sleep(20)
+
+
+def sans_inde_ni_turquie(liste, garder):
+    q = ('SELECT ?i ?p ?v WHERE { VALUES ?i { %s } ?f wdt:P345 ?i. '
+         '{ ?f wdt:P364 ?v. BIND("l" AS ?p) } UNION { ?f wdt:P495 ?v. BIND("p" AS ?p) } }'
+         % " ".join(f'"{f["id"]}"' for f in liste))
+    infos = {}
+    for b in wikidata(q):
+        infos.setdefault((b["i"]["value"], b["p"]["value"]), set()).add(b["v"]["value"].rsplit("/", 1)[1])
+
+    def ecarte(f):
+        langues, pays = infos.get((f["id"], "l"), set()), infos.get((f["id"], "p"), set())
+        exotique = langues <= LANGUES if langues else bool(pays) and pays <= PAYS
+        return exotique and f["id"] not in garder and (f["type"] != "movie" or f["votes"] < CONNU)
+    retires = [f["titre"] for f in liste if ecarte(f)]
+    print("Écartés :", ", ".join(retires) or "aucun")
+    return [f for f in liste if not ecarte(f)]
+
+
 def series(r, films):
     """Séries et mini-séries, documentaires compris, comme le classement d'IMDb."""
     hors = {i for i, _ in r["exclure"]}
     choix = [f for f in films.values() if f["type"] in ("tvSeries", "tvMiniSeries")
              and f["votes"] >= r["votes-minimum"] and f["id"] not in hors]
     choix.sort(key=lambda f: (-score(f), -f["votes"]))
-    return choix[:r["taille-series"]]
+    return sans_inde_ni_turquie(choix[:r["taille-series"] + 60], set())[:r["taille-series"]]
 
 
 def titres_fr(liste):

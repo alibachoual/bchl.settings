@@ -9,4 +9,6 @@ Adresse à ajouter dans les extensions de Nuvio : `https://alibachoual.github.io
 
 Longs métrages avec au moins 25 000 votes, sans les documentaires, triés avec la formule publiée par IMDb : (votes × note + 25 000 × 7) ÷ (votes + 25 000). IMDb ne compte que ses votants réguliers, une donnée non publique : quelques films diffèrent donc du classement officiel.
 
+Les productions indiennes et turques sont écartées des deux listes (langue d'origine, sinon pays, d'après Wikidata), sauf les films qui dépassent 400 000 votes IMDb. Un film nommé dans `[ajouter]` reste toujours.
+
 Données : [IMDb Non-Commercial Datasets](https://developer.imdb.com/non-commercial-datasets/), pour un usage personnel et non commercial. Information courtesy of IMDb (https://www.imdb.com). Used with permission. Titres français : Wikidata.
