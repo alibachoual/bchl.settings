@@ -18,6 +18,8 @@ from pathlib import Path
 ICI = Path(__file__).resolve().parent
 CACHE = ICI / ".cache"
 SOURCE = "https://datasets.imdbws.com/"
+SERIES = "imdb-top-series"
+TITRES = {"tt0944947": "Game of Thrones"}   # titres plus connus que celui de Wikidata
 CATALOGUE = "epure-top"   # le plugin Épure reconnaît la rangée à ce nom : ne pas changer
 MOYENNE = 7.0             # note vers laquelle sont ramenés les films qui ont peu de votes
 POIDS = 25_000            # force de ce rappel (formule publique du Top 250)
@@ -29,7 +31,7 @@ def arret(message):
 
 
 def lire_reglages(texte):
-    r = {"nom": "Top 100 IMDb", "taille": 100, "mode": "auto", "votes-minimum": 25_000}
+    r = {"nom": "Top 100 IMDb", "taille": 100, "nom-series": "Top 50 IMDb", "taille-series": 50, "mode": "auto", "votes-minimum": 25_000}
     listes = {"ajouter": [], "exclure": []}
     section = None
     for n, brut in enumerate(texte.lstrip("\ufeff").splitlines(), 1):
@@ -107,7 +109,7 @@ def charger(votes_min, voulus):
         i = c[0]
         if i in notes or i in voulus:
             note, votes = notes.get(i, (None, 0))
-            films[i] = {"id": i, "type": c[1], "titre": c[2], "annee": c[5].replace("\\N", ""),
+            films[i] = {"id": i, "type": c[1], "titre": c[2], "annee": c[5].replace("\\N", ""), "fin": c[6].replace("\\N", ""),
                         "genres": c[8], "note": note, "votes": votes}
     return films
 
@@ -122,7 +124,7 @@ def composer(r, films):
         if i not in films:
             arret(f"{i} est introuvable chez IMDb.")
         if films[i]["type"] not in TYPES_FILM:
-            arret(f"{i} ({films[i]['titre']}) n'est pas un film : la liste n'accepte que des films.")
+            arret(f"{i} ({films[i]['titre']}) n'est pas un film : [ajouter] n'accepte que des films.")
         ajouts.append((films[i], place))
     if r["mode"] == "manuel":
         if not ajouts:
@@ -144,6 +146,15 @@ def composer(r, films):
     return liste
 
 
+def series(r, films):
+    """Séries et mini-séries, documentaires compris, comme le classement d'IMDb."""
+    hors = {i for i, _ in r["exclure"]}
+    choix = [f for f in films.values() if f["type"] in ("tvSeries", "tvMiniSeries")
+             and f["votes"] >= r["votes-minimum"] and f["id"] not in hors]
+    choix.sort(key=lambda f: (-score(f), -f["votes"]))
+    return choix[:r["taille-series"]]
+
+
 def titres_fr(liste):
     """Titres français (Wikidata). En cas de panne, on garde le titre d'IMDb."""
     q = ('SELECT ?i ?t (LANG(?t) AS ?l) WHERE { VALUES ?i { %s } ?f wdt:P345 ?i; rdfs:label ?t. '
@@ -159,34 +170,37 @@ def titres_fr(liste):
     noms.sort(key=lambda b: b["l"]["value"] == "fr")
     d = {b["i"]["value"]: b["t"]["value"] for b in noms}
     for f in liste:
-        f["titre"] = d.get(f["id"], f["titre"])
+        f["titre"] = TITRES.get(f["id"]) or d.get(f["id"], f["titre"])
 
 
-def ecrire(sortie, r, liste):
+def ecrire(sortie, r, liste, top_series):
     shutil.rmtree(sortie, ignore_errors=True)
     (sortie / "catalog" / "movie").mkdir(parents=True)
+    (sortie / "catalog" / "series").mkdir()
 
     def en_json(chemin, contenu):
         chemin.write_text(json.dumps(contenu, ensure_ascii=False), encoding="utf-8")
 
     en_json(sortie / "manifest.json", {
-        "id": "perso.epure.top", "version": "1.0.0", "name": r["nom"],
-        "description": "Ma liste de films, classée avec les notes IMDb.",
-        "resources": ["catalog"], "types": ["movie"], "idPrefixes": ["tt"],
-        "catalogs": [{"type": "movie", "id": CATALOGUE, "name": r["nom"]}],
+        "id": "perso.epure.top", "version": "1.1.0", "name": r["nom"],
+        "description": "Les films et les séries les mieux notés sur IMDb.",
+        "resources": ["catalog"], "types": ["movie", "series"], "idPrefixes": ["tt"],
+        "catalogs": [{"type": "movie", "id": CATALOGUE, "name": r["nom"]},
+                     {"type": "series", "id": SERIES, "name": r["nom-series"]}],
     })
-    metas = []
-    for f in liste:
-        m = {"id": f["id"], "type": "movie", "name": f["titre"],
-             "poster": f"https://images.metahub.space/poster/medium/{f['id']}/img",
-             "background": f"https://images.metahub.space/background/medium/{f['id']}/img",
-             "logo": f"https://images.metahub.space/logo/medium/{f['id']}/img"}
-        if f["annee"]:
-            m["releaseInfo"] = f["annee"]
-        if f["note"] is not None:
-            m["imdbRating"] = f"{f['note']:.1f}"
-        metas.append(m)
-    en_json(sortie / "catalog" / "movie" / f"{CATALOGUE}.json", {"metas": metas})
+    for genre, ident, films in (("movie", CATALOGUE, liste), ("series", SERIES, top_series)):
+        metas = []
+        for f in films:
+            art = lambda quoi, taille: f"https://images.metahub.space/{quoi}/{taille}/{f['id']}/img"
+            m = {"id": f["id"], "type": genre, "name": f["titre"], "poster": art("poster", "medium"),
+                 "background": art("background", "medium"), "logo": art("logo", "medium")}
+            if f["annee"]:
+                fin = f.get("fin", "")
+                m["releaseInfo"] = f["annee"] + ("" if genre == "movie" or fin == f["annee"] else "-" + fin)
+            if f["note"] is not None:
+                m["imdbRating"] = f"{f['note']:.1f}"
+            metas.append(m)
+        en_json(sortie / "catalog" / genre / f"{ident}.json", {"metas": metas})
 
     nom = html.escape(r["nom"])
     (sortie / "index.html").write_text(f"""<!DOCTYPE html>
@@ -198,13 +212,14 @@ def ecrire(sortie, r, liste):
 <script>document.getElementById("a").textContent=new URL("manifest.json",location.href).href</script></html>
 """, encoding="utf-8")
 
-    tableau = "\n".join(
+    tableaux = ["\n".join(
         f"| {n} | [{f['titre'].replace('|', '/')}](https://www.imdb.com/title/{f['id']}/) | {f['annee']} "
         f"| {f['note'] if f['note'] is not None else '-'} | {f['votes'] // 1000} | `{f['id']}` |"
-        for n, f in enumerate(liste, 1))
+        for n, f in enumerate(l, 1)) for l in (liste, top_series)]
     (ICI / "classement.md").write_text(
         f"# {r['nom']}\n\nFichier généré automatiquement : pour changer la liste, modifie `ma-liste.txt`.\n\n"
-        f"| # | Film | Année | Note | Votes (milliers) | Identifiant |\n|--:|---|---|--:|--:|---|\n{tableau}\n",
+        f"| # | Film | Année | Note | Votes (milliers) | Identifiant |\n|--:|---|---|--:|--:|---|\n{tableaux[0]}\n\n"
+        f"# {r['nom-series']} (séries)\n\n| # | Série | Année | Note | Votes (milliers) | Identifiant |\n|--:|---|---|--:|--:|---|\n{tableaux[1]}\n",
         encoding="utf-8")
 
 
@@ -213,8 +228,9 @@ def main():
     r = lire_reglages((ICI / "ma-liste.txt").read_text(encoding="utf-8"))
     films = charger(r["votes-minimum"], {i for i, _ in r["ajouter"]})
     liste = composer(r, films)
-    titres_fr(liste)
-    ecrire(sortie, r, liste)
+    top_series = series(r, films)
+    titres_fr(liste + top_series)
+    ecrire(sortie, r, liste, top_series)
     print(f"{len(liste)} films. 1er : {liste[0]['titre']} ; dernier : {liste[-1]['titre']}")
 
 

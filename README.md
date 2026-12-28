@@ -1,6 +1,6 @@
-# Top 100 IMDb pour Nuvio
+# Tops IMDb pour Nuvio
 
-Une rangée « Top 100 IMDb », recalculée chaque jour et publiée ici.
+Deux rangées, « Top 100 IMDb » (films) et « Top 50 IMDb » (séries), recalculées chaque jour et publiées ici.
 
 Adresse à ajouter dans les extensions de Nuvio : `https://alibachoual.github.io/nuvio-youtube/top100/manifest.json`
 

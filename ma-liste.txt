@@ -7,6 +7,10 @@
 nom = Top 100 IMDb
 taille = 100
 
+# La même chose pour les séries
+nom-series = Top 50 IMDb
+taille-series = 50
+
 # auto   : classement calculé chaque jour avec les notes IMDb
 # manuel : uniquement les films de [ajouter], dans l'ordre où tu les écris
 mode = auto
@@ -23,7 +27,7 @@ votes-minimum = 25000
 [ajouter]
 
 
-# Films à retirer : lien IMDb ou identifiant tt...
+# Films ou séries à retirer : lien IMDb ou identifiant tt...
 # Ceux-ci ont une note très élevée mais sont absents du Top 250 officiel,
 # car IMDb ne compte que les votes de ses utilisateurs réguliers.
 [exclure]

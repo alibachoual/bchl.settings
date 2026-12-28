@@ -104,3 +104,58 @@ Fichier généré automatiquement : pour changer la liste, modifie `ma-liste.txt
 | 98 | [Témoin à charge](https://www.imdb.com/title/tt0051201/) | 1957 | 8.4 | 166 | `tt0051201` |
 | 99 | [Lawrence d'Arabie](https://www.imdb.com/title/tt0056172/) | 1962 | 8.3 | 349 | `tt0056172` |
 | 100 | [L'Attaque des titans : La Dernière Attaque](https://www.imdb.com/title/tt33175825/) | 2024 | 8.9 | 42 | `tt33175825` |
+
+# Top 50 IMDb (séries)
+
+| # | Série | Année | Note | Votes (milliers) | Identifiant |
+|--:|---|---|--:|--:|---|
+| 1 | [Breaking Bad](https://www.imdb.com/title/tt0903747/) | 2008 | 9.5 | 2720 | `tt0903747` |
+| 2 | [Frères d'armes](https://www.imdb.com/title/tt0185906/) | 2001 | 9.4 | 616 | `tt0185906` |
+| 3 | [Chernobyl](https://www.imdb.com/title/tt7366338/) | 2019 | 9.3 | 1082 | `tt7366338` |
+| 4 | [Avatar, le dernier maître de l'air](https://www.imdb.com/title/tt0417299/) | 2005 | 9.3 | 464 | `tt0417299` |
+| 5 | [Game of Thrones](https://www.imdb.com/title/tt0944947/) | 2011 | 9.2 | 2696 | `tt0944947` |
+| 6 | [Sur écoute](https://www.imdb.com/title/tt0306414/) | 2002 | 9.3 | 446 | `tt0306414` |
+| 7 | [Planète Terre](https://www.imdb.com/title/tt0795176/) | 2006 | 9.4 | 238 | `tt0795176` |
+| 8 | [Les Soprano](https://www.imdb.com/title/tt0141842/) | 1999 | 9.2 | 610 | `tt0141842` |
+| 9 | [Planète Terre II](https://www.imdb.com/title/tt5491994/) | 2016 | 9.4 | 178 | `tt5491994` |
+| 10 | [L'Attaque des Titans](https://www.imdb.com/title/tt2560140/) | 2013 | 9.1 | 768 | `tt2560140` |
+| 11 | [Sherlock](https://www.imdb.com/title/tt1475582/) | 2010 | 9.0 | 1108 | `tt1475582` |
+| 12 | [Aspirants](https://www.imdb.com/title/tt14392248/) | 2021 | 9.1 | 320 | `tt14392248` |
+| 13 | [Better Call Saul](https://www.imdb.com/title/tt3032476/) | 2015 | 9.0 | 884 | `tt3032476` |
+| 14 | [The Office](https://www.imdb.com/title/tt0386676/) | 2005 | 9.0 | 863 | `tt0386676` |
+| 15 | [Rick et Morty](https://www.imdb.com/title/tt2861424/) | 2013 | 9.0 | 721 | `tt2861424` |
+| 16 | [Scam 1992: The Harshad Mehta Story](https://www.imdb.com/title/tt12392504/) | 2020 | 9.2 | 176 | `tt12392504` |
+| 17 | [Fullmetal Alchemist: Brotherhood](https://www.imdb.com/title/tt1355642/) | 2009 | 9.1 | 264 | `tt1355642` |
+| 18 | [Arcane](https://www.imdb.com/title/tt11126994/) | 2021 | 9.0 | 465 | `tt11126994` |
+| 19 | [One Piece](https://www.imdb.com/title/tt0388629/) | 1999 | 9.0 | 375 | `tt0388629` |
+| 20 | [Cosmos : Une odyssée à travers l'univers](https://www.imdb.com/title/tt2395695/) | 2014 | 9.2 | 141 | `tt2395695` |
+| 21 | [Death Note](https://www.imdb.com/title/tt0877057/) | 2006 | 8.9 | 511 | `tt0877057` |
+| 22 | [Hunter × Hunter](https://www.imdb.com/title/tt2098220/) | 2011 | 9.0 | 211 | `tt2098220` |
+| 23 | [The Last Dance](https://www.imdb.com/title/tt8420184/) | 2020 | 9.0 | 187 | `tt8420184` |
+| 24 | [Friends](https://www.imdb.com/title/tt0108778/) | 1994 | 8.8 | 1218 | `tt0108778` |
+| 25 | [Firefly](https://www.imdb.com/title/tt0303461/) | 2002 | 8.9 | 306 | `tt0303461` |
+| 26 | [Dexter: Resurrection](https://www.imdb.com/title/tt33043892/) | 2025 | 9.0 | 176 | `tt33043892` |
+| 27 | [True Detective](https://www.imdb.com/title/tt2356777/) | 2014 | 8.8 | 782 | `tt2356777` |
+| 28 | [Sapne Vs Everyone](https://www.imdb.com/title/tt30263074/) | 2023 | 9.2 | 88 | `tt30263074` |
+| 29 | [Fargo](https://www.imdb.com/title/tt2802850/) | 2014 | 8.8 | 480 | `tt2802850` |
+| 30 | [Batman](https://www.imdb.com/title/tt0103359/) | 1992 | 9.0 | 141 | `tt0103359` |
+| 31 | [Seinfeld](https://www.imdb.com/title/tt0098904/) | 1989 | 8.8 | 391 | `tt0098904` |
+| 32 | [Succession](https://www.imdb.com/title/tt7660850/) | 2018 | 8.8 | 376 | `tt7660850` |
+| 33 | [Souvenirs de Gravity Falls](https://www.imdb.com/title/tt1865718/) | 2012 | 8.9 | 189 | `tt1865718` |
+| 34 | [The Pitt](https://www.imdb.com/title/tt31938062/) | 2025 | 8.9 | 183 | `tt31938062` |
+| 35 | [Panchayat](https://www.imdb.com/title/tt12004706/) | 2020 | 9.0 | 123 | `tt12004706` |
+| 36 | [Cowboy Bebop](https://www.imdb.com/title/tt0213338/) | 1998 | 8.9 | 176 | `tt0213338` |
+| 37 | [Philadelphia](https://www.imdb.com/title/tt0472954/) | 2005 | 8.8 | 288 | `tt0472954` |
+| 38 | [Bleach: Thousand-Year Blood War](https://www.imdb.com/title/tt14986406/) | 2022 | 9.0 | 120 | `tt14986406` |
+| 39 | [Peaky Blinders](https://www.imdb.com/title/tt2442560/) | 2013 | 8.7 | 803 | `tt2442560` |
+| 40 | [Black Mirror](https://www.imdb.com/title/tt2085059/) | 2011 | 8.7 | 757 | `tt2085059` |
+| 41 | [Vinland Saga](https://www.imdb.com/title/tt10233448/) | 2019 | 8.9 | 158 | `tt10233448` |
+| 42 | [La Quatrième Dimension](https://www.imdb.com/title/tt0052520/) | 1959 | 9.0 | 112 | `tt0052520` |
+| 43 | [Dr House](https://www.imdb.com/title/tt0412142/) | 2004 | 8.7 | 605 | `tt0412142` |
+| 44 | [BoJack Horseman](https://www.imdb.com/title/tt3398228/) | 2014 | 8.8 | 242 | `tt3398228` |
+| 45 | [Dark](https://www.imdb.com/title/tt5753856/) | 2017 | 8.7 | 573 | `tt5753856` |
+| 46 | [Narcos](https://www.imdb.com/title/tt2707408/) | 2015 | 8.7 | 541 | `tt2707408` |
+| 47 | [Blue Planet II](https://www.imdb.com/title/tt6769208/) | 2017 | 9.3 | 59 | `tt6769208` |
+| 48 | [Ted Lasso](https://www.imdb.com/title/tt10986410/) | 2020 | 8.7 | 484 | `tt10986410` |
+| 49 | [Leyla ile Mecnun](https://www.imdb.com/title/tt1831164/) | 2011 | 9.0 | 104 | `tt1831164` |
+| 50 | [South Park](https://www.imdb.com/title/tt0121955/) | 1997 | 8.7 | 455 | `tt0121955` |
