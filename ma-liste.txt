@@ -1,0 +1,32 @@
+# ============================================================
+#  MA LISTE - le seul fichier à modifier
+#  Une ligne qui commence par # est ignorée.
+# ============================================================
+
+# Nom de la rangée dans Nuvio, et nombre de films
+nom = Top 100 IMDb
+taille = 100
+
+# auto   : classement calculé chaque jour avec les notes IMDb
+# manuel : uniquement les films de [ajouter], dans l'ordre où tu les écris
+mode = auto
+
+# Nombre minimum de votes pour entrer dans le classement automatique
+votes-minimum = 25000
+
+
+# Films à ajouter : lien IMDb ou identifiant tt...
+# « @ 5 » place le film en 5e position ; sans position, il va en fin de liste.
+# La liste garde toujours la même taille : les derniers films laissent la place.
+# Exemple :
+#   https://www.imdb.com/title/tt0166924/ @ 5     # Mulholland Drive
+[ajouter]
+
+
+# Films à retirer : lien IMDb ou identifiant tt...
+# Ceux-ci ont une note très élevée mais sont absents du Top 250 officiel,
+# car IMDb ne compte que les votes de ses utilisateurs réguliers.
+[exclure]
+tt0252487     # The Chaos Class
+tt10189514    # Soorarai Pottru
+tt10811166    # The Kashmir Files
