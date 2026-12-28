@@ -1,16 +1,12 @@
-# Tops IMDb pour Nuvio
+# bchl.settings
 
-Deux rangées, « Top 100 IMDb » (films) et « Top 50 IMDb » (séries), recalculées chaque jour et publiées ici.
+Fichiers **publics** utiles à mes projets, rangés par dossier. Tout ce qui est ici est visible par tout le monde : aucun mot de passe, clé ou lien personnel.
 
-Adresse à ajouter dans les extensions de Nuvio : `https://alibachoual.github.io/nuvio-youtube/top100/manifest.json`
+| Dossier | Contenu | Adresse publiée |
+|---|---|---|
+| [`nuvio/`](nuvio) | Tops IMDb et liste des titres notés sous 6, recalculés chaque jour | `https://alibachoual.github.io/bchl.settings/nuvio/top100/manifest.json` |
+| [`public/`](public) | Fichiers de n'importe quel projet, publiés tels quels | `https://alibachoual.github.io/bchl.settings/<chemin du fichier>` |
 
-- **Modifier la liste** : ouvre [`ma-liste.txt`](ma-liste.txt), touche le crayon, modifie, puis **Commit changes**. Les explications sont dans le fichier.
-- **Classement du moment** : [`classement.md`](classement.md).
+Pour ajouter un projet : crée `public/<projet>/` et mets-y ses fichiers. Exemple : `public/monprojet/config.json` est publié à `https://alibachoual.github.io/bchl.settings/monprojet/config.json`.
 
-Longs métrages avec au moins 25 000 votes, sans les documentaires, triés avec la formule publiée par IMDb : (votes × note + 25 000 × 7) ÷ (votes + 25 000). IMDb ne compte que ses votants réguliers, une donnée non publique : quelques films diffèrent donc du classement officiel.
-
-Les productions indiennes et turques sont écartées des deux listes (langue d'origine, sinon pays, d'après Wikidata), sauf les films qui dépassent 400 000 votes IMDb. Un film nommé dans `[ajouter]` reste toujours.
-
-Données : [IMDb Non-Commercial Datasets](https://developer.imdb.com/non-commercial-datasets/), pour un usage personnel et non commercial. Information courtesy of IMDb (https://www.imdb.com). Used with permission. Titres français : Wikidata.
-
-`top100/sous-la-note.bin` contient les numéros IMDb des films et séries notés en dessous de 6,0 (note globale de la série, jamais celle d'un épisode). L'application TV s'en sert pour les masquer.
+Ne crée pas de dossier `public/nuvio/` : cette adresse est réservée aux Tops.
