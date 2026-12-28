@@ -12,3 +12,5 @@ Longs métrages avec au moins 25 000 votes, sans les documentaires, triés avec 
 Les productions indiennes et turques sont écartées des deux listes (langue d'origine, sinon pays, d'après Wikidata), sauf les films qui dépassent 400 000 votes IMDb. Un film nommé dans `[ajouter]` reste toujours.
 
 Données : [IMDb Non-Commercial Datasets](https://developer.imdb.com/non-commercial-datasets/), pour un usage personnel et non commercial. Information courtesy of IMDb (https://www.imdb.com). Used with permission. Titres français : Wikidata.
+
+`top100/sous-la-note.bin` contient les numéros IMDb des films et séries notés en dessous de 6,0 (note globale de la série, jamais celle d'un épisode). L'application TV s'en sert pour les masquer.

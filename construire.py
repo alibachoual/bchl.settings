@@ -23,6 +23,8 @@ TITRES = {"tt0944947": "Game of Thrones"}   # titres plus connus que celui de Wi
 CATALOGUE = "epure-top"   # le plugin Épure reconnaît la rangée à ce nom : ne pas changer
 MOYENNE = 7.0             # note vers laquelle sont ramenés les films qui ont peu de votes
 POIDS = 25_000            # force de ce rappel (formule publique du Top 250)
+NOTE_MINIMUM = 6.0        # sous cette note, un film ou une série entre dans sous-la-note.bin
+TYPES_FILTRE = {"movie", "tvMovie", "video", "tvSpecial", "tvSeries", "tvMiniSeries"}   # jamais les épisodes
 TYPES_FILM = {"movie", "tvMovie", "video", "short", "tvShort", "tvSpecial"}
 
 
@@ -100,18 +102,22 @@ def lignes(chemin):
 
 def charger(votes_min, voulus):
     """Films assez votés, plus ceux demandés à la main."""
-    notes = {}
+    notes, faibles, basses = {}, set(), []
     for i, note, votes in lignes(telecharger("title.ratings.tsv.gz")):
         if int(votes) >= votes_min or i in voulus:
             notes[i] = (float(note), int(votes))
+        if float(note) < NOTE_MINIMUM:
+            faibles.add(i)
     films = {}
     for c in lignes(telecharger("title.basics.tsv.gz")):
         i = c[0]
+        if i in faibles and c[1] in TYPES_FILTRE:
+            basses.append(int(i[2:]))
         if i in notes or i in voulus:
             note, votes = notes.get(i, (None, 0))
             films[i] = {"id": i, "type": c[1], "titre": c[2], "annee": c[5].replace("\\N", ""), "fin": c[6].replace("\\N", ""),
                         "genres": c[8], "note": note, "votes": votes}
-    return films
+    return films, sorted(basses)
 
 
 def score(f):
@@ -209,6 +215,18 @@ def titres_fr(liste):
         f["titre"] = TITRES.get(f["id"]) or d.get(f["id"], f["titre"])
 
 
+def compacter(numeros):
+    """Numéros IMDb triés : on n'écrit que les écarts, 7 bits par octet."""
+    octets, avant = bytearray(), 0
+    for n in numeros:
+        ecart, avant = n - avant, n
+        while ecart > 127:
+            octets.append(ecart & 127 | 128)
+            ecart >>= 7
+        octets.append(ecart)
+    return bytes(octets)
+
+
 def ecrire(sortie, r, liste, top_series):
     shutil.rmtree(sortie, ignore_errors=True)
     (sortie / "catalog" / "movie").mkdir(parents=True)
@@ -262,11 +280,15 @@ def ecrire(sortie, r, liste, top_series):
 def main():
     sortie = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ICI / "site"
     r = lire_reglages((ICI / "ma-liste.txt").read_text(encoding="utf-8"))
-    films = charger(r["votes-minimum"], {i for i, _ in r["ajouter"]})
+    films, basses = charger(r["votes-minimum"], {i for i, _ in r["ajouter"]})
     liste = composer(r, films)
     top_series = series(r, films)
     titres_fr(liste + top_series)
+    if len(basses) < 100_000:
+        arret(f"seulement {len(basses)} titres sous {NOTE_MINIMUM} : données IMDb incomplètes.")
     ecrire(sortie, r, liste, top_series)
+    (sortie / "sous-la-note.bin").write_bytes(compacter(basses))
+    print(f"{len(basses)} films et séries sous {NOTE_MINIMUM}")
     print(f"{len(liste)} films. 1er : {liste[0]['titre']} ; dernier : {liste[-1]['titre']}")
 
 
