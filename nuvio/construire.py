@@ -102,22 +102,21 @@ def lignes(chemin):
 
 def charger(votes_min, voulus):
     """Films assez votés, plus ceux demandés à la main."""
-    notes, faibles, basses = {}, set(), []
+    notes, toutes, cotes = {}, {}, []
     for i, note, votes in lignes(telecharger("title.ratings.tsv.gz")):
         if int(votes) >= votes_min or i in voulus:
             notes[i] = (float(note), int(votes))
-        if float(note) < NOTE_MINIMUM:
-            faibles.add(i)
+        toutes[i] = round(float(note) * 10)
     films = {}
     for c in lignes(telecharger("title.basics.tsv.gz")):
         i = c[0]
-        if i in faibles and c[1] in TYPES_FILTRE:
-            basses.append(int(i[2:]))
+        if i in toutes and c[1] in TYPES_FILTRE:
+            cotes.append((int(i[2:]), toutes[i]))
         if i in notes or i in voulus:
             note, votes = notes.get(i, (None, 0))
             films[i] = {"id": i, "type": c[1], "titre": c[2], "annee": c[5].replace("\\N", ""), "fin": c[6].replace("\\N", ""),
                         "genres": c[8], "note": note, "votes": votes}
-    return films, sorted(basses)
+    return films, sorted(cotes)
 
 
 def score(f):
@@ -280,14 +279,19 @@ def ecrire(sortie, r, liste, top_series):
 def main():
     sortie = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ICI / "site"
     r = lire_reglages((ICI / "ma-liste.txt").read_text(encoding="utf-8"))
-    films, basses = charger(r["votes-minimum"], {i for i, _ in r["ajouter"]})
+    films, cotes = charger(r["votes-minimum"], {i for i, _ in r["ajouter"]})
     liste = composer(r, films)
     top_series = series(r, films)
     titres_fr(liste + top_series)
+    basses = [n for n, x in cotes if x < NOTE_MINIMUM * 10]
     if len(basses) < 100_000:
         arret(f"seulement {len(basses)} titres sous {NOTE_MINIMUM} : données IMDb incomplètes.")
     ecrire(sortie, r, liste, top_series)
     (sortie / "sous-la-note.bin").write_bytes(compacter(basses))
+    # Un fichier par demi-point, pour la note minimum choisie sur la TV
+    (sortie / "notes").mkdir()
+    for s in range(5, 101, 5):
+        (sortie / "notes" / f"sous-{s}.bin").write_bytes(compacter([n for n, x in cotes if x < s]))
     print(f"{len(basses)} films et séries sous {NOTE_MINIMUM}")
     print(f"{len(liste)} films. 1er : {liste[0]['titre']} ; dernier : {liste[-1]['titre']}")
 

@@ -14,3 +14,5 @@ Les productions indiennes et turques sont écartées des deux listes (langue d'o
 Données : [IMDb Non-Commercial Datasets](https://developer.imdb.com/non-commercial-datasets/), pour un usage personnel et non commercial. Information courtesy of IMDb (https://www.imdb.com). Used with permission. Titres français : Wikidata.
 
 `top100/sous-la-note.bin` contient les numéros IMDb des films et séries notés en dessous de 6,0 (note globale de la série, jamais celle d'un épisode). L'application TV s'en sert pour les masquer.
+
+`top100/notes/sous-5.bin` à `sous-100.bin` : la même chose pour chaque demi-point (5 = 0,5 ; 65 = 6,5), pour la note minimum choisie dans l'application.
